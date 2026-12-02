@@ -30,12 +30,6 @@ export function LoginPage() {
     }
   };
 
-  const fillDemo = (u, p) => {
-    setUsername(u);
-    setPassword(p);
-    setError('');
-  };
-
   return (
     <div className="flex min-h-screen flex-col justify-center bg-gradient-to-b from-indigo-950 via-indigo-900 to-slate-900 px-4 py-8">
       <div className="mx-auto w-full max-w-sm">
@@ -117,39 +111,6 @@ export function LoginPage() {
               {submitting ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
-
-          {/* Quick Demo Access */}
-          <div className="mt-5 border-t border-slate-200 pt-4 dark:border-slate-800">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Quick Demo Accounts
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemo('kalai_owner', 'Kalai@2026')}
-                className="min-h-[44px] rounded-xl border border-indigo-200 bg-indigo-50 px-2 py-2 text-left text-xs font-semibold text-indigo-800 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-200"
-              >
-                <div className="font-bold">Super</div>
-                <div className="truncate opacity-75">kalai_owner</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('staff1', 'Staff@123')}
-                className="min-h-[44px] rounded-xl border border-emerald-200 bg-emerald-50 px-2 py-2 text-left text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
-              >
-                <div className="font-bold">Staff</div>
-                <div className="truncate opacity-75">staff1</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('KAL-S-0001', 'Student@123')}
-                className="min-h-[44px] rounded-xl border border-amber-200 bg-amber-50 px-2 py-2 text-left text-xs font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
-              >
-                <div className="font-bold">Student</div>
-                <div className="truncate opacity-75">KAL-S-0001</div>
-              </button>
-            </div>
-          </div>
         </div>
 
         <div className="mt-4 flex items-center justify-between text-xs text-indigo-200/80">
