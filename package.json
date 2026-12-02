@@ -1,0 +1,17 @@
+{
+  "name": "kalai-tuition-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kalai Tuition Center – Mobile-first Management PWA",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,emerald \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "test": "npm --prefix server test",
+    "seed": "npm --prefix server run seed",
+    "sync:sheets": "npm --prefix server run sync:sheets"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
