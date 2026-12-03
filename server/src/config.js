@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -6,9 +7,17 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const serverRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(serverRoot, '..');
+const isVercel = Boolean(process.env.VERCEL);
 
 dotenv.config({ path: path.join(repoRoot, '.env') });
 dotenv.config({ path: path.join(serverRoot, '.env') });
+
+const defaultLocalDb = isVercel
+  ? path.join(os.tmpdir(), 'kalai-db.json')
+  : path.join(serverRoot, 'data', 'kalai-db.json');
+const resolvedLocalDb = process.env.LOCAL_DB_PATH
+  ? path.resolve(repoRoot, process.env.LOCAL_DB_PATH)
+  : defaultLocalDb;
 
 export const config = {
   port: Number(process.env.PORT || 4000),
@@ -19,10 +28,13 @@ export const config = {
   jwtAccessExpires: process.env.JWT_ACCESS_EXPIRES || '30m',
   jwtRefreshExpires: process.env.JWT_REFRESH_EXPIRES || '7d',
   storageDriver: (process.env.STORAGE_DRIVER || 'local').toLowerCase(),
-  localDbPath: process.env.LOCAL_DB_PATH
-    ? path.resolve(repoRoot, process.env.LOCAL_DB_PATH)
-    : path.join(serverRoot, 'data', 'kalai-db.json'),
-  uploadsDir: path.join(serverRoot, 'uploads'),
+  localDbPath:
+    isVercel && !resolvedLocalDb.startsWith(os.tmpdir() + path.sep)
+      ? defaultLocalDb
+      : resolvedLocalDb,
+  uploadsDir: isVercel
+    ? path.join(os.tmpdir(), 'kalai-uploads')
+    : path.join(serverRoot, 'uploads'),
   googleSheets: {
     spreadsheetId: process.env.GOOGLE_SHEETS_ID || '',
     clientEmail: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL || '',

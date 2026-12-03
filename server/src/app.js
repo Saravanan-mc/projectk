@@ -44,9 +44,26 @@ export function createApp({ db, disableRateLimit = false } = {}) {
     })
   );
 
+  const allowedOrigins = [
+    config.clientUrl,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+    process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : '',
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : '',
+  ].filter(Boolean);
+
   app.use(
     cors({
-      origin: config.nodeEnv === 'production' ? config.clientUrl : true,
+      origin:
+        config.nodeEnv === 'production'
+          ? (origin, cb) => {
+              if (!origin || allowedOrigins.includes(origin)) {
+                return cb(null, true);
+              }
+              return cb(null, false);
+            }
+          : true,
       credentials: true,
     })
   );
@@ -58,7 +75,11 @@ export function createApp({ db, disableRateLimit = false } = {}) {
     app.use('/api', createApiRateLimiter());
   }
 
-  fs.mkdirSync(config.uploadsDir, { recursive: true });
+  try {
+    fs.mkdirSync(config.uploadsDir, { recursive: true });
+  } catch {
+    // Read-only filesystems rely on Cloudinary or /tmp
+  }
   app.use('/uploads', express.static(config.uploadsDir));
 
   const requireAuth = createAuthMiddleware(db);
@@ -91,9 +112,9 @@ export function createApp({ db, disableRateLimit = false } = {}) {
     res.status(404).json({ error: 'Uploaded file not found' });
   });
 
-  // Serve built React PWA in production if client/dist exists
+  // Serve built React PWA in production when not hosted behind Vercel static CDN
   const clientDist = path.resolve(__dirname, '../../client/dist');
-  if (fs.existsSync(clientDist)) {
+  if (!process.env.VERCEL && fs.existsSync(clientDist)) {
     app.use(express.static(clientDist));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(clientDist, 'index.html'));

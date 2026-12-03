@@ -5,7 +5,8 @@
   "description": "Kalai Tuition Center – Mobile-first Management PWA",
   "scripts": {
     "dev": "concurrently -n API,WEB -c blue,emerald \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
-    "build": "npm --prefix client run build",
+    "install:all": "npm install --no-audit --no-fund && npm --prefix client install --no-audit --no-fund && npm --prefix server install --no-audit --no-fund",
+    "build": "node scripts/build.mjs",
     "start": "npm --prefix server run start",
     "test": "npm --prefix server test",
     "seed": "npm --prefix server run seed",
